@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Position Size Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:          #1a1d27;
+    --surface:     #1e2230;
+    --card:        #252a3a;
+    --border:      #2c3248;
+    --border-hover:#3a4260;
+    --blue:        #5b9cf6;
+    --blue-dim:    rgba(91,156,246,0.10);
+    --blue-glow:   rgba(91,156,246,0.18);
+    --text-primary:#d1d4dc;
+    --text-muted:  #6b7491;
+    --text-dim:    #3d4460;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 52px 20px 80px;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  /* ── Header ── */
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    margin-bottom: 32px;
+    line-height: 1.2;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-bottom: 28px;
+  }
+
+  .tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 4px 9px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+
+  .tab-sym {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+    transition: color 0.15s;
+  }
+
+  .tab-name {
+    display: block;
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--text-dim);
+    margin-top: 3px;
+    letter-spacing: 0.02em;
+    transition: color 0.15s;
+  }
+
+  .tab:hover { border-color: var(--border-hover); }
+  .tab:hover .tab-sym { color: var(--text-primary); }
+
+  .tab.active {
+    background: var(--blue-dim);
+    border-color: var(--blue);
+  }
+  .tab.active .tab-sym  { color: var(--blue); }
+  .tab.active .tab-name { color: rgba(91,156,246,0.45); }
+
+  /* ── Fields ── */
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 7px;
+  }
+
+  .field-label .sub {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+
+  .input-wrap {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-glow);
+  }
+
+  .affix {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 46px;
+    padding: 0 12px;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .input-wrap input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    padding: 13px 14px;
+  }
+
+  .input-wrap input::placeholder {
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  .err {
+    display: none;
+    font-size: 11px;
+    color: #e05c6e;
+    margin-top: 6px;
+    padding-left: 2px;
+  }
+  .err.show { display: block; }
+
+  /* ── Button ── */
+  .btn {
+    width: 100%;
+    height: 46px;
+    background: var(--blue);
+    border: none;
+    border-radius: 8px;
+    color: #0c1020;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+    margin-bottom: 20px;
+  }
+
+  .btn:hover {
+    background: #7ab0ff;
+    box-shadow: 0 6px 22px var(--blue-glow);
+    transform: translateY(-1px);
+  }
+  .btn:active { transform: translateY(0); box-shadow: none; }
+
+  /* ── Result card ── */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .result-card.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .result-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .result-head-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .result-sym {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--blue);
+    letter-spacing: 0.08em;
+  }
+
+  .result-body {
+    padding: 28px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lots-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 56px;
+    font-weight: 400;
+    color: var(--text-primary);
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .lots-num .unit {
+    font-size: 18px;
+    color: var(--text-muted);
+    margin-left: 6px;
+    letter-spacing: 0.02em;
+    font-weight: 400;
+  }
+
+  .lots-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .lots-sub .sep {
+    color: var(--text-dim);
+    margin: 0 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <h1>Position Size Calculator</h1>
+
+  <div class="tabs">
+    <div class="tab active" data-inst="XAUUSD" onclick="selectTab(this)">
+      <div class="tab-sym">XAU</div>
+      <span class="tab-name">Gold</span>
+    </div>
+    <div class="tab" data-inst="XAGUSD" onclick="selectTab(this)">
+      <div class="tab-sym">XAG</div>
+      <span class="tab-name">Silver</span>
+    </div>
+    <div class="tab" data-inst="EURUSD" onclick="selectTab(this)">
+      <div class="tab-sym">EUR</div>
+      <span class="tab-name">Euro</span>
+    </div>
+    <div class="tab" data-inst="GBPUSD" onclick="selectTab(this)">
+      <div class="tab-sym">GBP</div>
+      <span class="tab-name">Pound</span>
+    </div>
+    <div class="tab" data-inst="USDJPY" onclick="selectTab(this)">
+      <div class="tab-sym">JPY</div>
+      <span class="tab-name">Yen</span>
+    </div>
+  </div>
+
+  <div class="fields">
+    <div>
+      <div class="field-label">Risk Amount</div>
+      <div class="input-wrap">
+        <div class="affix">$</div>
+        <input type="number" id="risk" placeholder="100" min="0" step="any">
+      </div>
+    </div>
+    <div>
+      <div class="field-label">Price Difference <span class="sub">(from TradingView)</span></div>
+      <div class="input-wrap">
+        <div class="affix" id="affix">pts</div>
+        <input type="number" id="diff" placeholder="e.g. 2886" min="0" step="any">
+      </div>
+      <div class="err" id="err">Please enter valid values above zero.</div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="calculate()">Calculate</button>
+
+  <div class="result-card" id="result">
+    <div class="result-head">
+      <div class="result-head-label">Lot Size</div>
+      <div class="result-sym" id="res-sym">XAUUSD</div>
+    </div>
+    <div class="result-body">
+      <div class="lots-num" id="res-lots">—<span class="unit">lots</span></div>
+      <div class="lots-sub" id="res-sub"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const config = {
+    XAUUSD: { prefix: 'pts',  placeholder: 'e.g. 2886',  type: 'metal-au' },
+    XAGUSD: { prefix: 'pts',  placeholder: 'e.g. 11768', type: 'metal-ag' },
+    EURUSD: { prefix: 'pips', placeholder: 'e.g. 12',    type: 'forex'    },
+    GBPUSD: { prefix: 'pips', placeholder: 'e.g. 12',    type: 'forex'    },
+    USDJPY: { prefix: 'pips', placeholder: 'e.g. 30',    type: 'forex'    },
+  };
+
+  let active = 'XAUUSD';
+
+  function selectTab(el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    active = el.dataset.inst;
+    const cfg = config[active];
+    document.getElementById('affix').textContent = cfg.prefix;
+    document.getElementById('diff').placeholder = cfg.placeholder;
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('err').classList.remove('show');
+  }
+
+  function fmt(n) {
+    if (n >= 1)    return n.toFixed(2);
+    if (n >= 0.01) return n.toFixed(3);
+    return n.toFixed(4);
+  }
+
+  function calculate() {
+    const risk = parseFloat(document.getElementById('risk').value);
+    const diff = parseFloat(document.getElementById('diff').value);
+    const errEl = document.getElementById('err');
+
+    if (!risk || !diff || risk <= 0 || diff <= 0) {
+      errEl.classList.add('show');
+      document.getElementById('result').classList.remove('show');
+      return;
+    }
+    errEl.classList.remove('show');
+
+    const { type } = config[active];
+    let lots;
+
+    if      (type === 'metal-au') lots = risk / diff;
+    else if (type === 'metal-ag') lots = (risk / diff) * 2;
+    else                          lots = risk / (diff * 10);
+
+    const mini  = lots * 10;
+    const micro = lots * 100;
+
+    document.getElementById('res-sym').textContent = active;
+    document.getElementById('res-lots').innerHTML =
+      fmt(lots) + '<span class="unit">lots</span>';
+    document.getElementById('res-sub').innerHTML =
+      fmt(mini) + ' mini<span class="sep">·</span>' + fmt(micro) + ' micro';
+
+    document.getElementById('result').classList.add('show');
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+</script>
+</body>
+</html>
